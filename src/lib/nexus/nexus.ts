@@ -41,15 +41,31 @@ export default class Nexus {
         let endpoint = `${this.host}/service/rest/v1/components?repository=raw`;
         const headers = form.getHeaders();
         const { username, password } = this.options;
-        if (username && password) {
+        let basicAuth = username && password ? `${username}:${password}` : undefined;
+        const mayHaveUserinfo = this.host.includes('@');
+        if (basicAuth || mayHaveUserinfo) {
             const url = new URL(endpoint);
-            if (url.username || url.password) {
+            if (
+                !basicAuth &&
+                (url.username || url.password) &&
+                (url.protocol === 'http:' || url.protocol === 'https:')
+            ) {
+                // Match Axios's original URL auth handling: use the first two decoded fields.
+                const [urlUsername, urlPassword = ''] = decodeURIComponent(`${url.username}:${url.password}`).split(
+                    ':',
+                    2,
+                );
+                basicAuth = `${urlUsername}:${urlPassword}`;
+            }
+            if (mayHaveUserinfo) {
                 url.username = '';
                 url.password = '';
                 endpoint = url.href;
             }
+        }
+        if (basicAuth) {
             // Axios strips Authorization on origin changes and clears config.auth on every redirect.
-            headers.Authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
+            headers.Authorization = `Basic ${Buffer.from(basicAuth).toString('base64')}`;
         }
         const config: AxiosRequestConfig = { headers };
         try {

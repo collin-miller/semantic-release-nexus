@@ -12,14 +12,25 @@ async function listenOnLoopback(server: Server): Promise<string> {
 }
 
 describe('Nexus upload redirects', () => {
-    const authorization = 'Basic dXNlcjpwYXNzd29yZA==';
+    const explicitCredentials = { username: 'user', password: 'password' };
+    const explicitAuthorization = 'Basic dXNlcjpwYXNzd29yZA==';
+    const urlAuthorization = `Basic ${Buffer.from('url-user:p@ssword').toString('base64')}`;
     const uploadPath = '/service/rest/v1/components?repository=raw';
     const redirectedPath = '/upload';
 
     it.each([
-        ['keeps basic auth on a same-origin redirect', false, authorization],
-        ['omits basic auth when the redirect changes ports', true, undefined],
-    ])('%s', async (_description, differentPort, expectedAuthorization) => {
+        ['keeps explicit auth on a same-origin redirect', explicitCredentials, false, false, explicitAuthorization],
+        ['keeps URL auth on a same-origin redirect', undefined, true, false, urlAuthorization],
+        ['prefers explicit auth over URL auth', explicitCredentials, true, false, explicitAuthorization],
+        [
+            'omits explicit auth when the redirect changes ports',
+            explicitCredentials,
+            false,
+            true,
+            explicitAuthorization,
+        ],
+        ['omits URL auth when the redirect changes ports', undefined, true, true, urlAuthorization],
+    ])('%s', async (_description, options, useUrlAuth, differentPort, expectedAuthorization) => {
         const requests: { url?: string; method?: string; authorization?: string; body: string }[] = [];
         let location = redirectedPath;
         const receiveUpload: RequestListener = (request, response) => {
@@ -49,15 +60,16 @@ describe('Nexus upload redirects', () => {
             if (destination) {
                 location = `${await listenOnLoopback(destination)}${redirectedPath}`;
             }
-            const nexus = new Nexus(origin, { username: 'user', password: 'password' });
+            const host = useUrlAuth ? origin.replace('://', '://url-user:p%40ssword@') : origin;
+            const nexus = new Nexus(host, options);
             await nexus.deploy('releases', 'package.json', path.resolve(__dirname, '../../../package.json'));
 
             expect(requests).toEqual([
-                { url: uploadPath, method: 'POST', authorization, body: expect.any(String) },
+                { url: uploadPath, method: 'POST', authorization: expectedAuthorization, body: expect.any(String) },
                 {
                     url: redirectedPath,
                     method: 'POST',
-                    authorization: expectedAuthorization,
+                    authorization: differentPort ? undefined : expectedAuthorization,
                     body: requests[0]?.body,
                 },
             ]);
