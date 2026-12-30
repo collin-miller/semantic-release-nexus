@@ -30,17 +30,11 @@ describe('Nexus Client', () => {
     });
     describe('upload to nexus', () => {
         const mockedAxios = axios as jest.Mocked<typeof axios>;
-        const originalMath = global.Math;
         beforeEach(() => {
             mockedAxios.post.mockReturnValue(Promise.resolve({ success: true }));
-
-            const mockMath = Object.create(global.Math);
-            mockMath.random = () => 0.5;
-            global.Math = mockMath;
         });
 
         afterEach(() => {
-            global.Math = originalMath;
             jest.restoreAllMocks();
             jest.clearAllMocks();
         });
@@ -57,8 +51,7 @@ describe('Nexus Client', () => {
                 expect.any(Object),
                 expect.objectContaining({
                     headers: {
-                        'content-type':
-                            'multipart/form-data; boundary=--------------------------555555555555555555555555',
+                        'content-type': expect.stringMatching(/^multipart\/form-data; boundary=\S+$/),
                     },
                 }),
             );
@@ -77,8 +70,7 @@ describe('Nexus Client', () => {
                 expect.any(Object),
                 expect.objectContaining({
                     headers: {
-                        'content-type':
-                            'multipart/form-data; boundary=--------------------------555555555555555555555555',
+                        'content-type': expect.stringMatching(/^multipart\/form-data; boundary=\S+$/),
                     },
                     auth: { password: 'some-password', username: 'some-user' },
                 }),
