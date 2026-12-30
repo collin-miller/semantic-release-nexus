@@ -31,7 +31,7 @@ module.exports = defineConfig(globalIgnores(['.github/**', 'dist/**']), {
         'import/prefer-default-export': 'off',
         // Use the TypeScript-aware rules instead of their core counterparts.
         'no-shadow': 'off',
-        '@typescript-eslint/no-shadow': ['error'],
+        '@typescript-eslint/no-shadow': ['error', { hoist: 'functions' }],
         'no-unused-vars': 'off',
         '@typescript-eslint/no-unused-vars': ['error', { caughtErrors: 'none' }],
         'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
