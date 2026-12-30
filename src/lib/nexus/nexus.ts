@@ -38,19 +38,22 @@ export default class Nexus {
         form.append('raw.asset1', fs.createReadStream(artifactPath));
         form.append('raw.asset1.filename', `${artifactName}`);
 
-        let config = {
-            headers: form.getHeaders(),
-        } as AxiosRequestConfig;
-
-        config = {
-            data: form,
-            headers: form.getHeaders(),
-        };
-        if (this.options.username && this.options.password) {
-            config.auth = { username: this.options.username, password: this.options.password };
+        let endpoint = `${this.host}/service/rest/v1/components?repository=raw`;
+        const headers = form.getHeaders();
+        const { username, password } = this.options;
+        if (username && password) {
+            const url = new URL(endpoint);
+            if (url.username || url.password) {
+                url.username = '';
+                url.password = '';
+                endpoint = url.href;
+            }
+            // Axios strips Authorization on origin changes and clears config.auth on every redirect.
+            headers.Authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
         }
+        const config: AxiosRequestConfig = { headers };
         try {
-            await axios.post(`${this.host}/service/rest/v1/components?repository=raw`, form, config);
+            await axios.post(endpoint, form, config);
         } catch (error) {
             debug('%o', error);
             throw error;

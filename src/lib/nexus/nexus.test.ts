@@ -60,19 +60,22 @@ describe('Nexus Client', () => {
             const fsMock = jest.spyOn(fs, 'createReadStream');
             const postMock = jest.spyOn(axios, 'post').mockImplementation(() => Promise.resolve({ data: {} }));
 
-            const nx = new Nexus('localhost', { username: 'some-user', password: 'some-password' });
+            const nx = new Nexus('http://url-user:url-password@localhost', {
+                username: 'some-user',
+                password: 'some-password',
+            });
             await nx.deploy('some-repo', 'some-artifact-name', '/some/path/to/artifact.zip');
 
             expect(fsMock).toHaveBeenCalledWith('/some/path/to/artifact.zip');
 
-            await expect(postMock).toHaveBeenCalledWith(
-                'localhost/service/rest/v1/components?repository=raw',
+            expect(postMock).toHaveBeenCalledWith(
+                'http://localhost/service/rest/v1/components?repository=raw',
                 expect.any(Object),
                 expect.objectContaining({
                     headers: {
                         'content-type': expect.stringMatching(/^multipart\/form-data; boundary=\S+$/),
+                        Authorization: 'Basic c29tZS11c2VyOnNvbWUtcGFzc3dvcmQ=',
                     },
-                    auth: { password: 'some-password', username: 'some-user' },
                 }),
             );
         });
