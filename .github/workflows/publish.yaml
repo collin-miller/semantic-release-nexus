@@ -8,6 +8,11 @@ on:
 jobs:
     release:
         runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            issues: write
+            pull-requests: write
+            id-token: write
         steps:
             - uses: actions/checkout@v7
 
@@ -16,9 +21,10 @@ jobs:
               uses: actions/setup-node@v7
               with:
                   node-version: '24'
+                  package-manager-cache: false
 
             - name: Install
-              run: yarn
+              run: yarn install --frozen-lockfile
 
             - name: Build
               run: yarn build
@@ -26,5 +32,4 @@ jobs:
             - name: Release
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-              run: npx semantic-release
+              run: yarn run semantic-release
