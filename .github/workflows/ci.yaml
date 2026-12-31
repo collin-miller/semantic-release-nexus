@@ -21,11 +21,14 @@ jobs:
               with:
                   node-version: ${{ matrix.version }}
 
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v6
+
             - name: Install
-              run: yarn
+              run: pnpm install --frozen-lockfile
 
             - name: Build
-              run: yarn build
+              run: pnpm run build
 
             - name: Test
-              run: yarn test
+              run: pnpm test
