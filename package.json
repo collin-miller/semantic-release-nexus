@@ -39,6 +39,7 @@
         "eslint-plugin-node": "^11.1.0",
         "eslint-plugin-prettier": "^3.4.0",
         "git-cz": "^4.8.0",
+        "husky": "^9.1.7",
         "jest": "^27.4.2",
         "npm": "11.21.3",
         "prettier": "^2.2.1",
@@ -48,6 +49,7 @@
         "typescript": "~5.9.3"
     },
     "scripts": {
+        "prepare": "node -e \"if (!process.env.CI && process.env.NODE_ENV !== 'production' && process.env.HUSKY !== '0' && ['.git', 'node_modules/husky'].every(require('node:fs').existsSync)) import('husky').then(({ default: install }) => { const message = install(); if (message) console.error(message); })\"",
         "test": "rimraf coverage && concurrently \"pnpm run test:lint\" \"pnpm run test:unit\"",
         "test:unit": "jest",
         "test:lint": "eslint ./src/**/*.ts --max-warnings 0",

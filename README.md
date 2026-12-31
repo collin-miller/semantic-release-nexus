@@ -26,9 +26,7 @@ pnpm test
 pnpm run build
 ```
 
-To enable the versioned Git hooks, run `git config --local core.hooksPath .githooks`.
-This replaces any existing local hooks path, including the hooks previously installed by Husky.
-Use `pnpm run commit` for the interactive commit prompt.
+`pnpm install` enables the versioned Git hooks in local clones. CI and production installs skip hook setup. Set `HUSKY=0` to opt out, or use `pnpm run commit` for the interactive commit prompt.
 
 The release workflow builds `dist/` and uses the locked `semantic-release` and `npm` CLIs to publish via GitHub Actions trusted publishing. The direct `npm` dev dependency makes the CLI available to `@semantic-release/npm` without relying on hoisting.
 
