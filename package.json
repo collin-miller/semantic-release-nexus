@@ -44,16 +44,15 @@
         "npm": "11.21.3",
         "prettier": "^2.2.1",
         "pretty-quick": "^3.1.0",
-        "rimraf": "^6.1.7",
         "semantic-release": "^25.0.9",
         "typescript": "~5.9.3"
     },
     "scripts": {
         "prepare": "node -e \"if (!process.env.CI && process.env.NODE_ENV !== 'production' && process.env.HUSKY !== '0' && ['.git', 'node_modules/husky'].every(require('node:fs').existsSync)) import('husky').then(({ default: install }) => { const message = install(); if (message) console.error(message); })\"",
-        "test": "rimraf coverage && concurrently \"pnpm run test:lint\" \"pnpm run test:unit\"",
+        "test": "node -e \"require('node:fs').rmSync('coverage', { recursive: true, force: true })\" && concurrently \"pnpm run test:lint\" \"pnpm run test:unit\"",
         "test:unit": "jest",
         "test:lint": "eslint ./src/**/*.ts --max-warnings 0",
-        "build": "rimraf dist && tsc && cp package.json README.md LICENSE ./dist",
+        "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc && cp package.json README.md LICENSE ./dist",
         "commit": "git-cz",
         "lint:staged": "pretty-quick --staged",
         "postversion": "cp package.json .."
