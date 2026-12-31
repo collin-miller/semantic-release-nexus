@@ -57,6 +57,10 @@ Authentication is not required but basic auth is supported via environment varia
 | `NEXUS_HOST`/`NX_HOST`         | The hostname or CNAME of the Nexus instance.             |
 | `NEXUS_PATH`/`NX_PATH`         | The Path/Directory/Group to host your assets.            |
 
+### Proxy configuration
+
+Uploads use Axios's proxy environment settings. In addition to `HTTP_PROXY` and `HTTPS_PROXY`, Axios can select `ALL_PROXY` or npm proxy settings (`npm_config_http_proxy`, `npm_config_https_proxy`, or `npm_config_proxy`), so an upload that previously connected directly may now use a proxy. Only HTTP and HTTPS proxies are supported. If Axios selects a SOCKS proxy, the upload fails rather than connecting directly. Configure an approved HTTP(S) proxy, or, if your network policy permits a direct connection, explicitly list the Nexus hostname in `NO_PROXY` (or `npm_config_no_proxy` if set).
+
 ### Options
 
 | Option      | Description                                                        | Default                                         |
