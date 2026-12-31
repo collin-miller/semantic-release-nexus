@@ -10,9 +10,9 @@
     "homepage": "https://collin-miller.github.io/semantic-release-nexus/",
     "repository": "github:collin-miller/semantic-release-nexus",
     "devDependencies": {
-        "@babel/core": "^7.16.0",
-        "@babel/preset-env": "^7.16.4",
-        "@babel/preset-typescript": "^7.16.0",
+        "@babel/core": "^7.29.21",
+        "@babel/preset-env": "^7.29.20",
+        "@babel/preset-typescript": "^7.29.17",
         "@commitlint/config-conventional": "^15.0.0",
         "@eslint/compat": "^2.1.1",
         "@eslint/eslintrc": "^3.3.7",
