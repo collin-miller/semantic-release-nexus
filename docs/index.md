@@ -11,6 +11,8 @@ This project is a plugin for the [Semantic Release](https://semantic-release.git
 ## Install
 
 ```bash
+pnpm add -D semantic-release-nexus
+# or, with Yarn Classic:
 yarn add semantic-release-nexus --dev
 ```
 

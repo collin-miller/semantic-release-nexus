@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+
+pnpm exec concurrently 'pnpm run test:unit' 'pnpm run test:lint' 'pnpm run lint:staged'

@@ -5,6 +5,7 @@
     "author": "collin-miller <colljmiller@gmail.com>",
     "license": "MIT",
     "version": "1.0.0",
+    "packageManager": "pnpm@10.34.11",
     "bugs": "https://github.com/collin-miller/semantic-release-nexus/issues",
     "homepage": "https://collin-miller.github.io/semantic-release-nexus/",
     "repository": "github:collin-miller/semantic-release-nexus",
@@ -38,8 +39,9 @@
         "eslint-plugin-node": "^11.1.0",
         "eslint-plugin-prettier": "^3.4.0",
         "git-cz": "^4.8.0",
-        "husky": "^3.1.0",
+        "husky": "^9.1.7",
         "jest": "^27.4.2",
+        "npm": "11.21.3",
         "prettier": "^2.2.1",
         "pretty-quick": "^3.1.0",
         "rimraf": "^3.0.2",
@@ -47,22 +49,14 @@
         "typescript": "~5.9.3"
     },
     "scripts": {
-        "pretest": "yarn rimraf coverage",
-        "test": "yarn concurrently npm:test:lint npm:test:unit",
-        "test:unit": "yarn jest",
-        "test:lint": "yarn eslint ./src/**/*.ts --max-warnings 0",
-        "prebuild": "yarn rimraf dist",
-        "build": "yarn tsc",
-        "postbuild": "cp package.json README.md LICENSE ./dist",
-        "commit": "yarn git-cz",
-        "lint:staged": "yarn pretty-quick --staged",
+        "prepare": "node -e \"if (!process.env.CI && process.env.NODE_ENV !== 'production' && process.env.HUSKY !== '0' && ['.git', 'node_modules/husky'].every(require('node:fs').existsSync)) import('husky').then(({ default: install }) => { const message = install(); if (message) console.error(message); })\"",
+        "test": "rimraf coverage && concurrently \"pnpm run test:lint\" \"pnpm run test:unit\"",
+        "test:unit": "jest",
+        "test:lint": "eslint ./src/**/*.ts --max-warnings 0",
+        "build": "rimraf dist && tsc && cp package.json README.md LICENSE ./dist",
+        "commit": "git-cz",
+        "lint:staged": "pretty-quick --staged",
         "postversion": "cp package.json .."
-    },
-    "husky": {
-        "hooks": {
-            "pre-commit": "yarn concurrently npm:test:unit npm:test:lint npm:lint:staged",
-            "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
-        }
     },
     "config": {
         "commitizen": {
