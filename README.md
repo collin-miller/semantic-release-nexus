@@ -40,7 +40,9 @@ pnpm test:integration
 
 The first run builds a local image from checksum-verified [Nexus Repository Core](https://github.com/sonatype/nexus-public) 3.98.1-01 artifacts on Maven Central. It can take a few minutes. This uses the open-source Core distribution, not Community Edition. Core is no longer maintained; use this image only for isolated tests.
 
-The runner starts Nexus on a random loopback port, provisions a hosted `raw` repository, uploads a file, and verifies the downloaded bytes. It removes the container and test data even if the test fails. Docker keeps the image for reuse. CI runs the same command in a separate job; `pnpm test` does not require Docker.
+The runner starts Nexus on a random loopback port and provisions a hosted `raw` repository. Tests call the plugin’s `verifyConditions` and `publish` hooks, then download artifacts to check their paths and contents. They also check redeployment and confirm that invalid credentials and invalid asset selections leave no files behind.
+
+The runner removes the container and test data even if a test fails. Docker keeps the image for reuse. CI runs the same command in a separate job; `pnpm test` does not require Docker.
 
 ## Usage
 
@@ -93,16 +95,15 @@ Uploads use Axios's proxy environment settings. In addition to `HTTP_PROXY` and 
 
 | Option      | Description                                                        | Default                                         |
 | ----------- | ------------------------------------------------------------------ | ----------------------------------------------- |
-| `nexusHost` | The URL of the Nexus Host.                                         | `NX_URL` or `NEXUS_URL` environment variable.   |
+| `nexusHost` | The URL of the Nexus Host.                                         | `NX_HOST` or `NEXUS_HOST` environment variable. |
 | `nexusPath` | The group or path prefix to host the packages in Nexus.            | `NX_PATH` or `NEXUS_PATH` environment variable. |
 | `assets`    | An array of files to upload to the release. See [assets](#assets). | -                                               |
 
 #### assets
 
-Can be a [glob](https://github.com/isaacs/node-glob#glob-primer) or and `Array` of
-[globs](https://github.com/isaacs/node-glob#glob-primer) and `Object`s with the following properties:
+Provide an array of objects. Each `path` must match exactly one file. If any path matches no files or multiple files, the plugin rejects the entire batch before starting any uploads.
 
 | Property | Description                                                                                              | Default                              |
 | -------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `path`   | **Required.** A [glob](https://github.com/isaacs/node-glob#glob-primer) to identify the files to upload. | -                                    |
-| `name`   | The name of the downloadable file on the GitHub release.                                                 | File name extracted from the `path`. |
+| `name`   | The filename to store in Nexus.                                                                          | File name extracted from the `path`. |
