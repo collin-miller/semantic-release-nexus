@@ -48,6 +48,7 @@
         "prepare": "node -e \"if (!process.env.CI && process.env.NODE_ENV !== 'production' && process.env.HUSKY !== '0' && ['.git', 'node_modules/husky'].every(require('node:fs').existsSync)) import('husky').then(({ default: install }) => { const message = install(); if (message) console.error(message); })\"",
         "test": "rm -rf -- coverage && concurrently \"pnpm run test:lint\" \"pnpm run test:unit\"",
         "test:unit": "jest",
+        "test:integration": "node test/integration/run.mjs",
         "test:lint": "eslint ./src/**/*.ts --max-warnings 0",
         "build": "rm -rf -- dist && tsc && cp package.json README.md LICENSE ./dist",
         "commit": "git-cz",
