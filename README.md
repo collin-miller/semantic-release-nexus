@@ -18,7 +18,7 @@ yarn add semantic-release-nexus --dev
 
 ## Maintainer workflow
 
-Use Node.js 22 or 24 and pnpm 10.34.11 (pinned in `package.json`).
+Use Node.js 22 or 24 and the pnpm version pinned in `package.json`.
 
 ```bash
 pnpm install --frozen-lockfile

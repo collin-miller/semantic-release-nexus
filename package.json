@@ -5,7 +5,7 @@
     "author": "collin-miller <colljmiller@gmail.com>",
     "license": "MIT",
     "version": "1.0.0",
-    "packageManager": "pnpm@10.34.11",
+    "packageManager": "pnpm@12.31.0",
     "bugs": "https://github.com/collin-miller/semantic-release-nexus/issues",
     "homepage": "https://collin-miller.github.io/semantic-release-nexus/",
     "repository": "github:collin-miller/semantic-release-nexus",
