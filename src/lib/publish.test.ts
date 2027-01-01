@@ -14,12 +14,35 @@ describe('publish', () => {
     afterEach(() => {
         jest.resetAllMocks();
     });
-    it('should successfully publish', async () => {
+    it('validates every match before deploying any assets', async () => {
+        (mockedGlob as jest.Mock).mockImplementation(async (pattern) => {
+            // Complete on a later turn, like a filesystem lookup.
+            await new Promise((resolve) => setImmediate(resolve));
+            if (pattern === 'missing-*') return [];
+            if (pattern === 'many-*') return ['many-a', 'many-b'];
+            return ['valid'];
+        });
+        const result = publish(
+            {
+                nexusHost: 'http://localhost',
+                nexusPath: 'release',
+                assets: [{ path: 'valid' }, { path: 'missing-*' }, { path: 'many-*' }],
+            },
+            { logger: { log: jest.fn(), error: jest.fn() }, env: {} },
+        );
+        await expect(result).rejects.toThrow('No asset was found at path missing-*');
+        await expect(result).rejects.toThrow('Only one file supported per asset declaration');
+        expect(mockedNexus).not.toHaveBeenCalled();
+    });
+
+    const matchPackages = () => {
         (mockedGlob as jest.Mock)
             .mockImplementationOnce(() => ['dist/some-package-v1.tar.gz'])
-            .mockImplementationOnce(() => ['dist/other-package-v2.tar.gz'])
-            .mockImplementationOnce(() => ['dist/some-package-v1.tar.gz'])
             .mockImplementationOnce(() => ['dist/other-package-v2.tar.gz']);
+    };
+
+    it('should successfully publish', async () => {
+        matchPackages();
 
         const mockedDeploy = jest.fn().mockImplementation(() => Promise.resolve(null));
         (mockedNexus as jest.Mock).mockImplementationOnce(() => {
@@ -63,11 +86,7 @@ describe('publish', () => {
             };
         });
         const logMock = jest.fn();
-        (mockedGlob as jest.Mock)
-            .mockImplementationOnce(() => ['dist/some-package-v1.tar.gz'])
-            .mockImplementationOnce(() => ['dist/other-package-v2.tar.gz'])
-            .mockImplementationOnce(() => ['dist/some-package-v1.tar.gz'])
-            .mockImplementationOnce(() => ['dist/other-package-v2.tar.gz']);
+        matchPackages();
         await expect(
             publish(
                 {
@@ -108,11 +127,7 @@ describe('publish', () => {
                 deploy: mockedDeploy,
             };
         });
-        (mockedGlob as jest.Mock)
-            .mockImplementationOnce(() => ['dist/some-package-v1.tar.gz'])
-            .mockImplementationOnce(() => ['dist/other-package-v2.tar.gz'])
-            .mockImplementationOnce(() => ['dist/some-package-v1.tar.gz'])
-            .mockImplementationOnce(() => ['dist/other-package-v2.tar.gz']);
+        matchPackages();
         const logMock = jest.fn();
         const errorMock = jest.fn();
         await expect(
