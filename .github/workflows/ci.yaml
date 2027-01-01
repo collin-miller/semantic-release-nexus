@@ -22,7 +22,7 @@ jobs:
                   node-version: ${{ matrix.version }}
 
             - name: Setup pnpm
-              run: npm install --global "$(node -p 'require("./package.json").packageManager')"
+              uses: pnpm/action-setup@v6
 
             - name: Install
               run: pnpm install --frozen-lockfile
