@@ -1,0 +1,7 @@
+# The tests use Jest's Node environment. Drop the unused jsdom path to
+# @tootallnate/once@1.1.2 (Dependabot #203).
+# Remove these overrides when upgrading Jest past 27.4.2, and revisit them
+# before adding any jsdom tests.
+overrides:
+    'jest-config@27.4.2>jest-environment-jsdom': '-'
+    'jest-runner@27.4.2>jest-environment-jsdom': '-'
