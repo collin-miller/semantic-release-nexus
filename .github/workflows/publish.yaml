@@ -24,7 +24,7 @@ jobs:
                   package-manager-cache: false
 
             - name: Setup pnpm
-              uses: pnpm/action-setup@v6
+              run: npm install --global "$(node -p 'require("./package.json").packageManager')"
 
             - name: Install
               run: pnpm install --frozen-lockfile
