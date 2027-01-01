@@ -30,6 +30,18 @@ pnpm run build
 
 The release workflow builds `dist/` and uses the locked `semantic-release` and `npm` CLIs to publish via GitHub Actions trusted publishing. The direct `npm` dev dependency makes the CLI available to `@semantic-release/npm` without relying on hoisting.
 
+### Nexus integration test
+
+With Docker running and Docker Compose supporting `up --wait --wait-timeout`, run:
+
+```sh
+pnpm test:integration
+```
+
+The first run builds a local image from checksum-verified [Nexus Repository Core](https://github.com/sonatype/nexus-public) 3.98.1-01 artifacts on Maven Central. It can take a few minutes. This uses the open-source Core distribution, not Community Edition. Core is no longer maintained; use this image only for isolated tests.
+
+The runner starts Nexus on a random loopback port, provisions a hosted `raw` repository, uploads a file, and verifies the downloaded bytes. It removes the container and test data even if the test fails. Docker keeps the image for reuse. CI runs the same command in a separate job; `pnpm test` does not require Docker.
+
 ## Usage
 
 ```json
