@@ -65,6 +65,9 @@
             "\\.[jt]sx?$": "babel-jest"
         },
         "testEnvironment": "node",
+        "modulePathIgnorePatterns": [
+            "<rootDir>/dist/"
+        ],
         "moduleDirectories": [
             "src",
             "node_modules"
