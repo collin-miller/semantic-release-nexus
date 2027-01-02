@@ -28,7 +28,7 @@
         "@typescript-eslint/parser": "^8.79.0",
         "babel-jest": "^27.4.2",
         "commitlint": "^15.0.0",
-        "concurrently": "^6.4.0",
+        "concurrently": "^10.1.0",
         "eslint": "^10.17.0",
         "eslint-config-airbnb-base": "^14.2.1",
         "eslint-config-prettier": "^8.3.0",
